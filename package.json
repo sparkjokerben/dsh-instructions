@@ -1,0 +1,68 @@
+{
+  "name": "@gooftoken/dsh-instructions",
+  "version": "0.1.1",
+  "description": "DeepSeek Harness plugin: review and edit the instruction files DSH loads for a workspace and read the current session's system prompt.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sparkjokerben/dsh-instructions.git"
+  },
+  "homepage": "https://github.com/sparkjokerben/dsh-instructions#readme",
+  "icon": "./assets/icon.svg",
+  "type": "module",
+  "engines": {
+    "node": ">=22.21.0",
+    "dsh": ">=0.3.0-rc.2 <0.4.0-0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./assets/icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale",
+    "assets",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:dist": "node ./scripts/smoke-entry.mjs"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "instructions",
+    "agents-md",
+    "system-prompt"
+  ],
+  "nx": {
+    "includedScripts": []
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

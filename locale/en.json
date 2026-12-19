@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "User instructions & system prompt",
+    "description": "Adds a User instructions & system prompt tab to the conversation view bar: list, preview and edit the AGENTS.md, CLAUDE.md and *.local.md instruction files DSH loads for the current session, create missing files, open the workspace folder, and read the current session's system prompt. Saves use version-checked atomic writes and apply from the next message; the system prompt view is read-only and refreshes on demand.",
+    "detail": "docs/DETAIL.md"
+  }
+}

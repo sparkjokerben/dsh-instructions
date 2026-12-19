@@ -1,0 +1,4 @@
+# dsh-instructions: conversation tab for user instructions and the session system prompt.
+- insert:
+    - id: dsh-instructions
+      name: '@gooftoken/dsh-instructions'
