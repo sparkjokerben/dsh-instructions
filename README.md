@@ -1,6 +1,6 @@
 # @gooftoken/dsh-instructions
 
-DeepSeek Harness Web plugin: a **User instructions & system prompt** tab in the
+DeepSeek Harness Web plugin: an **Instructions** tab in the
 conversation view bar. It lists and edits the instruction files DSH loads for
 the current session and shows the current session's committed system prompt.
 

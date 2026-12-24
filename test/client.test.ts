@@ -216,9 +216,9 @@ describe('module definition and browser registration', () => {
     const mod = loadModule()
     expect(typeof mod.apply).toBe('function')
     expect(mod.inject).toEqual(['slots', 'locale'])
-    expect(mod.__messages.zh['view.label']).toBe('用户指令与系统提示词')
+    expect(mod.__messages.zh['view.label']).toBe('指令')
     expect(mod.__messages.zh.title).toBe('用户指令与系统提示词')
-    expect(mod.__messages.en['view.label']).toBe('User instructions & system prompt')
+    expect(mod.__messages.en['view.label']).toBe('Instructions')
     expect(mod.__messages.en.title).toBe('User instructions & system prompt')
     expect(mod.__messages.zh['scope.dsh']).toBe('全局 DSH 目录')
     expect(mod.__messages.zh['system.empty']).toBe('当前会话还没有系统提示词。')
@@ -252,13 +252,13 @@ describe('module definition and browser registration', () => {
       locale: 'dsh-instructions',
     })
     expect(typeof options.label).toBe('function')
-    expect(options.label()).toBe('用户指令与系统提示词')
+    expect(options.label()).toBe('指令')
     expect(typeof component).toBe('function')
 
     expect(h.messages.zh.title).toBe('用户指令与系统提示词')
     expect(h.messages.zh.intro).toContain('说明书')
     expect(h.messages.zh['scope.agents']).toBe('全局 Agents 目录')
-    expect(h.messages.en['view.label']).toBe('User instructions & system prompt')
+    expect(h.messages.en['view.label']).toBe('Instructions')
 
     expect(h.styles).toHaveLength(1)
     expect(h.styles[0].attributes['data-dsh-instructions']).toBe('1')
@@ -292,9 +292,9 @@ describe('module definition and browser registration', () => {
     const mod = loadModule()
     const h = applyHarness({ locale: false, slots: true, language: 'zh-CN' })
     mod.apply(h.ctx)
-    expect(h.registrations[0].options.label()).toBe('用户指令与系统提示词')
+    expect(h.registrations[0].options.label()).toBe('指令')
     globalThis.window.navigator = { language: 'en-US' }
-    expect(h.registrations[0].options.label()).toBe('User instructions & system prompt')
+    expect(h.registrations[0].options.label()).toBe('Instructions')
   })
 
   it('returns safely when the slots service is missing', () => {

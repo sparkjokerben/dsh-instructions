@@ -1,6 +1,6 @@
 // @gooftoken/dsh-instructions — browser half (client plugin module).
 //
-// Adds a "用户指令与系统提示词" conversation view tab that lists and edits the
+// Adds an "Instructions" conversation view tab that lists and edits the
 // instruction files DSH loads for the current Session and shows the committed
 // system prompt read-only. Host routes live under `/__dsh-instructions/*`.
 window.__ModuleLoader__.load({
@@ -21,7 +21,7 @@ window.__ModuleLoader__.load({
     }
 
     const DICT_ZH = {
-      'view.label': '用户指令与系统提示词',
+      'view.label': '指令',
       title: '用户指令与系统提示词',
       intro: 'AGENTS.md 等指令文件是 AI 在本会话里要遵守的规则，是项目的说明书。',
       subtitle: '编辑 DSH 与当前工作区实际加载的 AGENTS.md、CLAUDE.md 等指令文件，并只读查看当前会话的系统提示词。保存后从下一条消息开始生效。',
@@ -88,7 +88,7 @@ window.__ModuleLoader__.load({
     }
 
     const DICT_EN = {
-      'view.label': 'User instructions & system prompt',
+      'view.label': 'Instructions',
       title: 'User instructions & system prompt',
       intro: 'AGENTS.md and other instruction files are the rules the AI follows in this session, and the project manual.',
       subtitle: 'Edit the AGENTS.md, CLAUDE.md and other instruction files DSH loads for this workspace, and read the current system prompt. Changes apply from your next message.',

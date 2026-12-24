@@ -1,1 +1,1 @@
-![用户指令与系统提示词页签](preview.svg)
+![指令页签](preview.svg)
