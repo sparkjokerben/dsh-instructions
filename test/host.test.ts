@@ -125,13 +125,18 @@ async function startHarness({ services = {} } = {}) {
 }
 
 beforeEach(async () => {
-  tempRoot = await mkdtemp(path.join(tmpdir(), 'dsh-instructions-test-'))
+  // RUNNER_TEMP 归任务独享，独立 HOME 避免宿主目录影响路径断言。
+  tempRoot = await mkdtemp(path.join(process.env.RUNNER_TEMP || tmpdir(), 'dsh-instructions-test-'))
   dshHome = path.join(tempRoot, 'dsh-home')
   agentsHome = path.join(tempRoot, 'agents-home')
   workspace = path.join(tempRoot, 'workspace')
   nested = path.join(workspace, 'nested')
+  const home = path.join(tempRoot, 'home')
+  process.env.HOME = home
+  process.env.USERPROFILE = home
   process.env.DSH_HOME = dshHome
   process.env.DSH_AGENTS_HOME = agentsHome
+  await mkdir(home, { recursive: true })
   await mkdir(dshHome, { recursive: true })
   await mkdir(path.join(workspace, '.git'), { recursive: true })
   await mkdir(nested, { recursive: true })

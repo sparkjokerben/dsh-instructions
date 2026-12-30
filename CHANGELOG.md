@@ -1,3 +1,14 @@
+## 0.1.5 (2026-12-30)
+
+### 🩹 Fixes
+
+- **dsh-instructions:** 隔离测试主目录避免路径断言依赖宿主 ([ca57bd8c26](https://github.com/sparkjokerben/gooftoken/commit/ca57bd8c26))
+- **dsh-instructions:** 隔离测试临时目录避免外部仓库干扰 ([b0152cfd5e](https://github.com/sparkjokerben/gooftoken/commit/b0152cfd5e))
+
+### ❤️ Thank You
+
+- sparkjokerben
+
 ## 0.1.4 (2026-12-27)
 
 This was a version bump only for dsh-instructions to align it with other projects, there were no code changes.
