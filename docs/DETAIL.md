@@ -1,1 +1,0 @@
-![Instructions tab](preview.svg)

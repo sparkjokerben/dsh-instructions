@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Structural smoke check of the published bundle: manifest, inert Host entry,
- * client bundle, locales, docs, icon, and release workflow. client.js runs
+ * client bundle, locales, icon, and release workflow. client.js runs
  * inside the Web host's __ModuleLoader__, so it is only checked structurally.
  */
 import { readFile, stat } from 'node:fs/promises'
@@ -77,9 +77,10 @@ for (const [key, value] of Object.entries({
 }
 
 const files = Array.isArray(manifest.files) ? manifest.files : []
-for (const expected of ['index.js', 'client.js', 'cordis.patch.yml', 'locale', 'assets', 'docs', 'README.md', 'LICENSE']) {
+for (const expected of ['index.js', 'client.js', 'cordis.patch.yml', 'locale', 'assets', 'README.md', 'LICENSE']) {
   if (!files.includes(expected)) problems.push(`files must include "${expected}"`)
 }
+if (files.includes('docs')) problems.push('files must not include "docs" without a detail document')
 for (const entry of files) {
   if (typeof entry !== 'string') continue
   try {
@@ -153,34 +154,13 @@ for (const locale of ['en', 'zh']) {
     if (typeof meta.description !== 'string' || meta.description.trim() === '') {
       problems.push(`${name}: meta.description must be a non-empty string`)
     }
-    const expectedDetail = locale === 'zh' ? 'docs/DETAIL.zh.md' : 'docs/DETAIL.md'
-    if (typeof meta.detail !== 'string' || meta.detail.trim() === '') {
-      problems.push(`${name}: meta.detail must be a non-empty string`)
-    } else if (meta.detail !== expectedDetail) {
-      problems.push(`${name}: meta.detail must be "${expectedDetail}"`)
-    } else {
-      let detailText
-      try {
-        detailText = await readFile(join(packageDir, meta.detail), 'utf8')
-      } catch {
-        problems.push(`${name}: ${meta.detail} is missing`)
-      }
-      if (detailText !== undefined) {
-        if (!detailText.includes('preview.svg')) {
-          problems.push(`${name}: ${meta.detail} must reference preview.svg`)
-        }
-        const preview = join(dirname(meta.detail), 'preview.svg')
-        if (!(await existsFile(preview))) problems.push(`${name}: ${preview} is missing`)
-      }
+    if (meta.detail !== undefined) {
+      problems.push(`${name}: meta.detail is not used without a verified feature image`)
     }
   } catch (error) {
     problems.push(`${name} is invalid: ${error.message}`)
   }
 }
-for (const name of ['docs/DETAIL.md', 'docs/DETAIL.zh.md', 'docs/preview.svg']) {
-  if (!(await existsFile(name))) problems.push(`${name} is missing`)
-}
-
 const iconText = await readText('assets/icon.svg')
 try {
   const icon = await stat(join(packageDir, 'assets/icon.svg'))

@@ -1,3 +1,13 @@
+## 0.1.6 (2026-12-31)
+
+### 🩹 Fixes
+
+- **dsh-instructions:** 修复冒烟脚本的路径导入 ([6f09a0b648](https://github.com/sparkjokerben/gooftoken/commit/6f09a0b648))
+
+### ❤️ Thank You
+
+- sparkjokerben
+
 ## 0.1.5 (2026-12-30)
 
 ### 🩹 Fixes

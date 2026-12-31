@@ -1,75 +1,29 @@
-# @gooftoken/dsh-instructions
+# 用户指令与系统提示词
 
-DeepSeek Harness Web plugin: an **Instructions** tab in the
-conversation view bar. It lists and edits the instruction files DSH loads for
-the current session and shows the current session's committed system prompt.
+「用户指令与系统提示词」在 DeepSeek Harness 的对话页签栏增加 **指令** 页签，用于查看和编辑当前会话实际加载的指令文件，并以只读方式查看当前会话生效的系统提示词。
 
-## Features
+## 指令文件
 
-- Lists every instruction file DSH loads for the current session: `AGENTS.md`
-  and `CLAUDE.md` (plus `*.local.md` overlays) from the project root to the
-  current directory, `$DSH_HOME/AGENTS.md`, and `$DSH_AGENTS_HOME/AGENTS.md`.
-- Sidebar order puts workspace files first, then the DSH home file, then the
-  shared agents home file. Workspace paths are shown in full.
-- Markdown preview by default; click **Edit** to switch to the editor.
-  `Ctrl+S` / `Cmd+S` saves, and `Tab` inserts two spaces.
-- Saves are version-checked atomic writes: an external edit returns a conflict
-  instead of being overwritten. Missing `AGENTS.md` files at allowed scopes can
-  be created directly. Saved changes apply from the next message.
-- Shows the workspace path (click to open it in the file manager), the 64 KiB
-  per-chain instruction budget, and the current session's system prompt.
-- Chinese and English UI, following the DSH locale setting.
+页签按来源列出当前会话会用到的指令文件。
 
-## System prompt
+- **工作区指令** 包括从工作区根目录到当前目录的各级 `AGENTS.md`、`CLAUDE.md` 以及对应的 `*.local.md` 覆盖文件，工作区路径会完整显示。
+- **用户全局指令** 包括 DSH 主目录与共享 Agent 目录中的 `AGENTS.md`。
+- 侧栏先显示工作区文件，再显示 DSH 主目录文件，最后显示共享 Agent 目录文件。
+- 页签会显示当前工作区路径，点击即可在文件管理器中打开工作区目录。
+- 页签显示用户全局链与项目链各自的 64 KiB 指令预算。
 
-The **System prompt** entry at the bottom of the sidebar is read-only. It reads
-the committed `system/message` nodes on the current model surface through
-DSH's `sessionQuery.readSurface`, so compaction and rebuilt prompts are
-reflected automatically on refresh. It does not edit the prompt or change the
-session. If the current installation has no `sessionQuery` service, the
-instruction-file features still work and the system prompt pane reports that
-it is unavailable.
+## 编辑与保存
 
-## Install
+默认以 Markdown 预览显示文件内容，点击 **编辑** 进入编辑器。使用 `Ctrl+S` 或 `Cmd+S` 保存，按 `Tab` 插入两个空格。
 
-Install the bundle from **Plugins > Add plugin**, or with:
+允许范围内缺失的 `AGENTS.md` 可以直接点击 **创建** 并填写，保存后即生成文件。保存后的修改从下一条消息开始生效。
 
-```sh
-dsh plugin --profile web add @gooftoken/dsh-instructions
-```
+点击 **刷新** 可以重新读取文件列表、系统提示词以及没有未保存修改的当前文件，未保存的编辑会继续保留。切换文件或会话时，当前页面中的未保存内容也会保留，再次打开同一文件即可继续编辑。
 
-This plugin replaces the tab previously provided by `dsh-agents-md`. Disable or
-remove `dsh-agents-md` to avoid showing two similar tabs.
+如果文件已在磁盘上被其他程序修改，页签会提示重新读取后再保存，避免覆盖外部修改。
 
-## Limitations
+## 系统提示词
 
-- File discovery covers the local project chain of the current session
-  directory and the two local user-global instruction homes. Dynamic nested
-  files discovered after tool calls and files on a separate execution host are
-  not listed.
-- Files are not watched. Refresh after an external edit; a dirty file switch or
-  reload asks for confirmation. The top **Refresh** button reloads a clean
-  selected file, the file list, and the system prompt; unsaved edits are kept.
-- Unsaved edits survive switching tabs or sessions within the current page and
-  are restored when the same file is opened again. They are discarded on page
-  reload, or by cancelling or confirming a discard.
-- Edits to instruction files apply from the next message. The system prompt
-  pane shows the committed prompt and refreshes on demand.
-- Single instruction files are limited to 1 MiB; request bodies are limited to
-  2 MiB. Writing a symlinked instruction path replaces the symlink with a
-  regular file.
-- The 64 KiB budget is display-only and applies separately to the user-global
-  and project chains; this plugin never truncates files.
+侧栏底部的 **系统提示词** 入口以只读方式展示当前会话实际提交给模型的系统提示词，并会反映压缩或提示词重建后的最新结果。打开该入口或点击 **刷新** 即可重新读取。
 
-## Development
-
-```sh
-npm install
-npm run test:run
-npm run test:dist
-```
-
-## License
-
-MIT. Based on the feature set of
-[`dsh-agents-md`](https://github.com/Sillykjs/dsh-agents-md) by Sillykjs.
+页签界面提供中文与英文，跟随 DSH 的语言设置。
