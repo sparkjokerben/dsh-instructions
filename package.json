@@ -1,7 +1,7 @@
 {
   "name": "@gooftoken/dsh-instructions",
-  "version": "0.1.7",
-  "description": "DeepSeek Harness plugin: review and edit the instruction files DSH loads for a workspace and read the current session's system prompt.",
+  "version": "0.1.8",
+  "description": "DeepSeek Harness plugin: review and edit the instruction files loaded by a session, and read its system prompt.",
   "license": "MIT",
   "repository": {
     "type": "git",
