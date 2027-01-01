@@ -1,8 +1,3 @@
-// @gooftoken/dsh-instructions — browser half (client plugin module).
-//
-// Adds an "Instructions" conversation view tab that lists and edits the
-// instruction files DSH loads for the current Session and shows the committed
-// system prompt read-only. Host routes live under `/__dsh-instructions/*`.
 window.__ModuleLoader__.load({
   id: '@gooftoken/dsh-instructions',
   factory(require) {
@@ -821,8 +816,6 @@ window.__ModuleLoader__.load({
       const sessionIdRef = React.useRef(sessionId)
       sessionIdRef.current = sessionId
 
-      // Both session hooks are called whenever their prop is a function so the
-      // hook order stays stable; useProjection is preferred when it has a value.
       const useProjection = typeof props.useProjection === 'function' ? props.useProjection : null
       const useSessions = typeof props.useSessions === 'function' ? props.useSessions : null
       const projectedCwd = useProjection === null ? undefined : useProjection('workingDirectory')

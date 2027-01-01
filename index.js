@@ -1,35 +1,22 @@
-// dsh-instructions — Host half.
-//
-// Serves the instruction-file routes (list/read/write/open) and the current
-// session's committed system prompt through the public webServer API.
 import { chmod, mkdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { execFile, spawn } from 'node:child_process'
 import { homedir } from 'node:os'
 import path from 'node:path'
 
-/** Cordis plugin name. */
 export const name = 'dsh-instructions'
-/** Services this plugin needs before `apply` runs. */
 export const inject = ['webServer']
 
 const ROUTE_PREFIX = '/__dsh-instructions/'
 const MAX_BODY_BYTES = 2 * 1024 * 1024
 const MAX_FILE_BYTES = 1024 * 1024
-/** Matches the base `agent-instructions` config budget in dsh-base. */
 const INSTRUCTION_BUDGET_BYTES = 65536
 const USER_GLOBAL_FILENAMES = ['AGENTS.md']
 const PROJECT_FILENAMES = ['AGENTS.md', 'CLAUDE.md']
 const PROJECT_LOCAL_FILENAMES = ['AGENTS.local.md', 'CLAUDE.local.md']
 const PROJECT_ROOT_MARKERS = ['.git']
 
-/** One request-level failure carrying the JSON code the client shows. */
 class RequestError extends Error {
-  /**
-   * @param {string} code - stable machine code.
-   * @param {string} message - human-readable detail.
-   * @param {number} [status] - HTTP status.
-   */
   constructor(code, message, status = 400) {
     super(message)
     this.code = code
@@ -37,33 +24,17 @@ class RequestError extends Error {
   }
 }
 
-/**
- * Expand the `~` forms the harness home-path resolver accepts.
- * @param {string} value - configured path.
- * @returns {string} expanded path.
- */
 function expandHome(value) {
   if (value === '~') return homedir()
   if (value.startsWith('~/') || value.startsWith('~\\')) return path.join(homedir(), value.slice(2))
   return value
 }
 
-/**
- * Resolve one harness home directory from its environment override.
- * @param {string} envName - environment variable name.
- * @param {string} directoryName - default directory name under the user home.
- * @returns {string} absolute home directory.
- */
 function resolveHome(envName, directoryName) {
   const configured = typeof process.env[envName] === 'string' ? process.env[envName].trim() : ''
   return path.resolve(configured === '' ? path.join(homedir(), directoryName) : expandHome(configured))
 }
 
-/**
- * Stat a path, treating a missing path as absent.
- * @param {string} target - absolute path.
- * @returns {Promise<import('node:fs').Stats | null>} stats or null.
- */
 async function statOrNull(target) {
   try {
     return await stat(target)
@@ -73,20 +44,11 @@ async function statOrNull(target) {
   }
 }
 
-/**
- * @param {string} target - absolute path.
- * @returns {Promise<boolean>} whether the path is a directory.
- */
 async function isDirectory(target) {
   const info = await statOrNull(target)
   return info !== null && info.isDirectory()
 }
 
-/**
- * Find the nearest ancestor carrying a project-root marker.
- * @param {string} cwd - Session working directory.
- * @returns {Promise<string>} project root, or `cwd` when no marker exists.
- */
 async function findProjectRoot(cwd) {
   let current = path.resolve(cwd)
   for (;;) {
@@ -99,12 +61,6 @@ async function findProjectRoot(cwd) {
   }
 }
 
-/**
- * Build the inclusive root-to-cwd directory chain.
- * @param {string} root - broadest directory.
- * @param {string} target - most specific directory.
- * @returns {string[]} directories ordered root first.
- */
 function ancestorChain(root, target) {
   const resolvedRoot = path.resolve(root)
   const chain = []
@@ -119,13 +75,6 @@ function ancestorChain(root, target) {
   return chain.reverse()
 }
 
-/**
- * List every instruction-file candidate DSH would consider for a workspace.
- * Missing files stay in the list only when they are the primary AGENTS.md of a
- * user-global root or of the workspace boundary (so the editor can create it).
- * @param {string} cwd - Session working directory.
- * @returns {Promise<{dshHome: string, agentsHome: string, projectRoot: string, entries: object[]}>} discovery.
- */
 async function discover(cwd) {
   const dshHome = resolveHome('DSH_HOME', '.dsh')
   const agentsHome = resolveHome('DSH_AGENTS_HOME', '.agents')
@@ -133,10 +82,6 @@ async function discover(cwd) {
   const entries = []
   const seen = new Set()
 
-  /**
-   * @param {string} target - candidate path.
-   * @param {object} meta - scope metadata.
-   */
   const add = (target, meta) => {
     const absolute = path.resolve(target)
     if (seen.has(absolute)) return
@@ -181,11 +126,6 @@ async function discover(cwd) {
   return { dshHome, agentsHome, projectRoot, entries }
 }
 
-/**
- * Render a compact path for the client (`~/...` for home files).
- * @param {{scope: string, path: string, relativeDir: string, fileName: string}} entry - candidate.
- * @returns {string} display path.
- */
 function displayPathFor(entry) {
   if (entry.scope === 'project') {
     const relative = entry.relativeDir === '' ? entry.fileName : path.join(entry.relativeDir, entry.fileName)
@@ -197,19 +137,10 @@ function displayPathFor(entry) {
   return '~/' + relative.split(path.sep).join('/')
 }
 
-/**
- * @param {Buffer} buffer - file bytes.
- * @returns {string} hex sha256.
- */
 function digest(buffer) {
   return createHash('sha256').update(buffer).digest('hex')
 }
 
-/**
- * Resolve one request `cwd`.
- * @param {object} body - request body.
- * @returns {Promise<string>} resolved directory.
- */
 async function requireCwd(body) {
   const cwd = typeof body.cwd === 'string' ? body.cwd.trim() : ''
   if (cwd === '' || !path.isAbsolute(cwd)) throw new RequestError('CWD_REQUIRED', 'cwd must be an absolute path')
@@ -219,12 +150,6 @@ async function requireCwd(body) {
   return resolved
 }
 
-/**
- * Resolve one requested instruction file against a fresh discovery pass.
- * @param {string} cwd - resolved working directory.
- * @param {unknown} requested - requested absolute path.
- * @returns {Promise<object>} discovery entry.
- */
 async function requireEntry(cwd, requested) {
   if (typeof requested !== 'string' || requested.trim() === '') throw new RequestError('PATH_REQUIRED', 'path is required')
   const absolute = path.resolve(requested)
@@ -234,11 +159,6 @@ async function requireEntry(cwd, requested) {
   return entry
 }
 
-/**
- * List instruction files and the byte budgets.
- * @param {object} body - request body.
- * @returns {Promise<object>} list payload.
- */
 async function listFiles(body) {
   const cwd = await requireCwd(body)
   const discovery = await discover(cwd)
@@ -289,11 +209,6 @@ async function listFiles(body) {
   }
 }
 
-/**
- * Read one instruction file, returning its content hash as the edit version.
- * @param {object} body - request body.
- * @returns {Promise<object>} read payload.
- */
 async function readInstruction(body) {
   const cwd = await requireCwd(body)
   const entry = await requireEntry(cwd, body.path)
@@ -315,11 +230,6 @@ async function readInstruction(body) {
   }
 }
 
-/**
- * Atomically replace (or create) one instruction file after a version check.
- * @param {object} body - request body.
- * @returns {Promise<object>} write payload.
- */
 async function writeInstruction(body) {
   const cwd = await requireCwd(body)
   const entry = await requireEntry(cwd, body.path)
@@ -354,12 +264,6 @@ async function writeInstruction(body) {
   return { ok: true, path: entry.path, version: digest(buffer), size: after.size, mtimeMs: after.mtimeMs }
 }
 
-/**
- * Run one command and resolve with its trimmed stdout.
- * @param {string} command - executable.
- * @param {string[]} args - arguments.
- * @returns {Promise<string>} stdout text.
- */
 function execFileText(command, args) {
   return new Promise((resolve, reject) => {
     execFile(command, args, { encoding: 'utf8', timeout: 3000 }, (error, stdout) => {
@@ -369,12 +273,6 @@ function execFileText(command, args) {
   })
 }
 
-/**
- * Spawn one detached launcher and resolve as soon as the OS accepted it.
- * @param {string} command - executable.
- * @param {string[]} args - arguments.
- * @returns {Promise<void>} after spawn.
- */
 function spawnDetached(command, args) {
   return new Promise((resolve, reject) => {
     let settled = false
@@ -393,11 +291,6 @@ function spawnDetached(command, args) {
   })
 }
 
-/**
- * Translate one WSL directory into the Windows path Explorer understands.
- * @param {string} directory - absolute Linux path.
- * @returns {Promise<string | null>} Windows path, or null outside WSL.
- */
 async function windowsPathFor(directory) {
   if (process.platform === 'win32') return directory
   if (process.platform !== 'linux') return null
@@ -411,11 +304,6 @@ async function windowsPathFor(directory) {
   return drive + (mount[2] === undefined ? '' : mount[2].split('/').join('\\'))
 }
 
-/**
- * Open the Session workspace directory in the local file manager.
- * @param {string} directory - absolute directory.
- * @returns {Promise<string>} the launcher that succeeded.
- */
 async function openDirectory(directory) {
   const attempts = []
   const windowsPath = await windowsPathFor(directory)
@@ -438,22 +326,12 @@ async function openDirectory(directory) {
   throw new RequestError('OPEN_FAILED', 'could not open the workspace directory: ' + detail, 502)
 }
 
-/**
- * Open the workspace directory shown by the client.
- * @param {object} body - request body.
- * @returns {Promise<object>} open payload.
- */
 async function openWorkspace(body) {
   const cwd = await requireCwd(body)
   const launcher = await openDirectory(cwd)
   return { ok: true, path: cwd, launcher }
 }
 
-/**
- * Extract the concatenated text of committed system/message events.
- * @param {unknown} events - model-surface events in history order.
- * @returns {{text: string, nodeCount: number, updatedAt: number | null}} extraction.
- */
 function extractSystemPrompt(events) {
   const messages = []
   let nodeCount = 0
@@ -477,12 +355,6 @@ function extractSystemPrompt(events) {
   return { text: messages.join('\n\n'), nodeCount, updatedAt }
 }
 
-/**
- * Read the current session's committed system prompt via sessionQuery.
- * @param {object} body - request body.
- * @param {object} ctx - plugin context.
- * @returns {Promise<object>} system-prompt payload.
- */
 async function readSystemPrompt(body, ctx) {
   const sessionId = typeof body.sessionId === 'string' ? body.sessionId.trim() : ''
   if (sessionId === '') throw new RequestError('SESSION_ID_REQUIRED', 'sessionId is required')
@@ -536,12 +408,6 @@ const actions = {
   'system-prompt': readSystemPrompt,
 }
 
-/**
- * Write one JSON response with the headers this plugin always uses.
- * @param {import('node:http').ServerResponse} res - the response.
- * @param {object} data - JSON-serializable body.
- * @param {number} [status] - HTTP status.
- */
 function sendJson(res, data, status = 200) {
   const text = JSON.stringify(data)
   res.statusCode = status
@@ -552,11 +418,6 @@ function sendJson(res, data, status = 200) {
   res.end(text)
 }
 
-/**
- * Read a bounded JSON request body without destroying the socket on overflow.
- * @param {import('node:http').IncomingMessage} req - the request.
- * @returns {Promise<object>} parsed body or a marker object.
- */
 function readBody(req) {
   return new Promise((resolve) => {
     const chunks = []
@@ -592,12 +453,6 @@ function readBody(req) {
   })
 }
 
-/**
- * Build the request handler for one action.
- * @param {string} action - action name.
- * @param {object} ctx - plugin context.
- * @returns {Function} node request handler.
- */
 function handlerFor(action, ctx) {
   return (req, res) => {
     req.on('error', () => {})
@@ -631,10 +486,6 @@ function handlerFor(action, ctx) {
   }
 }
 
-/**
- * Dispose route claims in reverse order, continuing past individual failures.
- * @param {Array<Function>} disposers - route disposers.
- */
 function disposeAll(disposers) {
   for (const dispose of disposers.splice(0).reverse()) {
     if (typeof dispose !== 'function') continue
@@ -646,10 +497,6 @@ function disposeAll(disposers) {
   }
 }
 
-/**
- * Register the plugin routes.
- * @param {import('@deepseek-ai/cordis').Context} ctx - plugin context.
- */
 export function apply(ctx) {
   const webServer = ctx.get('webServer')
   if (webServer === undefined) throw new Error('dsh-instructions: the webServer service is unavailable')

@@ -1,3 +1,14 @@
+## 0.1.7 (2027-01-01)
+
+### 🩹 Fixes
+
+- **code:** 保留空 catch 中的忽略说明注释 ([285bcdb9b6](https://github.com/sparkjokerben/gooftoken/commit/285bcdb9b6))
+- **plugins:** 修复清理注释后的空代码块 ([29c205f8f5](https://github.com/sparkjokerben/gooftoken/commit/29c205f8f5))
+
+### ❤️ Thank You
+
+- sparkjokerben
+
 ## 0.1.6 (2026-12-31)
 
 ### 🩹 Fixes

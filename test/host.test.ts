@@ -125,7 +125,6 @@ async function startHarness({ services = {} } = {}) {
 }
 
 beforeEach(async () => {
-  // RUNNER_TEMP 归任务独享，独立 HOME 避免宿主目录影响路径断言。
   tempRoot = await mkdtemp(path.join(process.env.RUNNER_TEMP || tmpdir(), 'dsh-instructions-test-'))
   dshHome = path.join(tempRoot, 'dsh-home')
   agentsHome = path.join(tempRoot, 'agents-home')
